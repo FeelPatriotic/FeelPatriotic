@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Юридический переполох: Night Session</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Jura:wght@400;600;700&display=swap');
+
+        /* ТЕМНАЯ НЕОНОВАЯ ТЕМА */
+        :root { 
+            --bg: #0a0c10; 
+            --panel: rgba(17, 22, 32, 0.85); 
+            --border: #1e2a3a; 
+            --text: #c8d8e8; 
+            --accent: #00c8ff; 
+            --accent-hover: #0098c2;
+            --p-col: #00ff88; 
+            --e-col: #ff3d5a; 
+            --epic: #ffd700;
+            --rare: #a78bfa;
+        }
+
+        body { 
+            font-family: 'Jura', sans-serif; 
+            background: radial-gradient(circle at 50% 0%, #151a22 0%, var(--bg) 80%); 
+            color: var(--text); 
+            margin: 0; 
+            min-height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            overflow-x: hidden; 
+        }
+
+        /* ОСНОВНОЙ КОНТЕЙНЕР */
+        .game-container { 
+            background: var(--panel); 
+            border: 1px solid var(--border); 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 20px rgba(0, 200, 255, 0.05); 
+            border-radius: 12px; 
+            width: 100%; 
+            max-width: 1100px; 
+            min-height: 85vh; 
+            padding: 40px; 
+            position: relative; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            backdrop-filter: blur(10px);
+        }
+
+        h1, h2, h3 { 
+            font-family: 'Russo One', sans-serif; 
+            text-transform: uppercase; 
+            color: #fff; 
+            text-align: center; 
+            margin-top: 0; 
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 200, 255, 0.3);
+        }
+
+        h1 { font-size: 42px; margin-bottom: 5px; color: var(--accent); }
+        h2 { border-bottom: 1px solid var(--border); padding-bottom: 10px; width: 100%; color: #fff;}
+
+        /* КНОПКИ */
+        .btn-menu { 
+            background: rgba(0,0,0,0.5); 
+            color: var(--accent); 
+            border: 1px solid var(--accent); 
+            padding: 12px 30px; 
+            border-radius: 6px; 
+            font-size: 16px; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            font-family: 'Russo One', sans-serif; 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+        }
+        .btn-menu:hover { 
+            background: rgba(0, 200, 255, 0.1); 
+            box-shadow: 0 0 15px rgba(0, 200, 255, 0.4), inset 0 0 10px rgba(0, 200, 255, 0.2); 
+            transform: translateY(-2px); 
+        }
+        .btn-menu:active { transform: translateY(1px); }
+        .btn-danger { color: var(--e-col); border-color: var(--e-col); }
+        .btn-danger:hover { background: rgba(255, 61, 90, 0.1); box-shadow: 0 0 15px rgba(255, 61, 90, 0.4); }
+        .btn-start { color: var(--p-col); border-color: var(--p-col); }
+        .btn-start:hover { background: rgba(0, 255, 136, 0.1); box-shadow: 0 0 15px rgba(0, 255, 136, 0.4); }
+
+        .top-btn-right { position: absolute; top: 15px; right: 15px; font-size: 12px; padding: 8px 15px; z-index: 100; }
+        .top-btn-left { position: absolute; top: 15px; left: 15px; font-size: 12px; padding: 8px 15px; z-index: 100; border-color: var(--epic); color: var(--epic);}
+        .top-btn-left:hover { background: rgba(255, 215, 0, 0.1); box-shadow: 0 0 15px rgba(255, 215, 0, 0.4); }
+        .menu-row { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+
+        /* ЭКРАНЫ */
+        #main-menu, #deck-editor, #battle, #boss-select, #campaign-map, #record-book, #name-screen { display: none; flex-direction: column; align-items: center; width: 100%; height: 100%; flex-grow: 1; }
+        #main-menu { display: flex; }
+
+        /* ВВОД ИМЕНИ */
+        #student-name-input {
+            background: rgba(0,0,0,0.5); border: 1px solid var(--accent); color: #fff; padding: 15px; font-family: 'Russo One', sans-serif; font-size: 18px; border-radius: 6px; margin-bottom: 30px; outline: none; text-align: center; width: 80%; max-width: 300px; transition: 0.3s;
+        }
+        #student-name-input:focus { box-shadow: 0 0 15px rgba(0,200,255,0.4); }
+
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; width: 100%; margin-top: 20px; }
+        .enemy-card { background: rgba(20, 25, 35, 0.6); border: 1px solid var(--border); padding: 20px; cursor: pointer; transition: 0.3s; text-align: center; border-radius: 8px; }
+        .enemy-card:hover { border-color: var(--accent); transform: scale(1.05); box-shadow: 0 5px 20px rgba(0, 200, 255, 0.15); }
+        .enemy-card h3 { color: #fff; font-size: 20px; margin-bottom: 10px; text-shadow: none;}
+
+        /* РЕДАКТОР КОЛОДЫ */
+        .editor-card { background: rgba(10, 12, 16, 0.8); border: 1px solid var(--border); padding: 12px; display: flex; flex-direction: column; border-radius: 8px; transition: 0.2s;}
+        .editor-card.selected { border-color: var(--p-col); background: rgba(0, 255, 136, 0.05); box-shadow: 0 0 10px rgba(0,255,136,0.1);}
+        .c-btn { background: var(--border); color: #fff; border: none; width: 28px; height: 28px; cursor: pointer; font-weight: bold; border-radius: 4px; font-family: 'Russo One', sans-serif;}
+        .c-btn:hover { background: var(--accent); color: #000; }
+        .tier-tag { font-size: 10px; font-family: 'Russo One', sans-serif; padding: 3px 6px; border-radius: 4px; align-self: flex-start; margin-bottom: 8px; color: #000; letter-spacing: 1px;}
+
+        /* КАРТА ПУТИ */
+        .map-container { width: 100%; overflow-x: auto; padding: 40px 0; position: relative; display: flex; flex-direction: column; align-items: flex-start;}
+        .map-scroll-area { display: flex; gap: 80px; position: relative; padding: 0 50px; align-items: center; min-height: 400px; }
+        .map-stage { display: flex; flex-direction: column; gap: 50px; position: relative; z-index: 2; justify-content: center;}
+        
+        .map-node { width: 60px; height: 60px; border-radius: 50%; background: var(--bg); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; transition: 0.3s; font-size: 28px; box-shadow: inset 0 0 10px rgba(0,0,0,0.8);}
+        .map-node small { position: absolute; bottom: -20px; font-size: 10px; text-transform: uppercase; font-weight: bold; color: var(--text); font-family: 'Russo One', sans-serif; white-space: nowrap; pointer-events: none;}
+        .map-node.type-boss { width: 80px; height: 80px; font-size: 40px; border-color: var(--e-col); box-shadow: 0 0 15px rgba(255,61,90,0.3);}
+        
+        .map-node:hover:not(.locked):not(.defeated) { transform: scale(1.2); border-color: var(--accent); box-shadow: 0 0 20px rgba(0,200,255,0.4); }
+        .map-node.defeated { opacity: 0.4; filter: grayscale(1); border-color: #333; cursor: default; }
+        .map-node.available { border-color: var(--p-col); box-shadow: 0 0 15px rgba(0,255,136,0.3); animation: pulseGreen 2s infinite;}
+        .map-node.locked { cursor: not-allowed; opacity: 0.5; }
+        @keyframes pulseGreen { 0%,100%{box-shadow: 0 0 10px rgba(0,255,136,0.3);} 50%{box-shadow: 0 0 20px rgba(0,255,136,0.6);} }
+
+        #map-lines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .map-line { stroke: var(--border); stroke-width: 3; stroke-dasharray: 5,5; transition: 0.3s;}
+        .map-line.active { stroke: var(--p-col); stroke-width: 4; stroke-dasharray: none; filter: drop-shadow(0 0 5px var(--p-col));}
+
+        /* ЗАЧЕТКА */
+        .record-list { width: 100%; max-width: 600px; display: flex; flex-direction: column; gap: 10px; margin-top: 20px;}
+        .record-item { background: rgba(0,0,0,0.5); border: 1px solid var(--border); padding: 15px 20px; display: flex; justify-content: space-between; border-radius: 6px; font-family: 'Jura', sans-serif;}
+        .record-item .subj { color: var(--accent); font-weight: bold; }
+        .record-item .grade { font-family: 'Russo One', sans-serif; color: var(--epic); }
+
+        /* БОЙ: ИДЕАЛЬНОЕ ВЫРАВНИВАНИЕ */
+        .scene { display: grid; grid-template-columns: 1fr 140px 1fr; gap: 10px 20px; width: 100%; margin-bottom: 20px; align-items: center; }
+        .side { display: flex; flex-direction: column; align-items: center; position: relative; width: 100%; max-width: 250px; justify-self: center;}
+        .player-side { grid-column: 1; }
+        .enemy-side { grid-column: 3; }
+        
+        .intent-wrapper { grid-column: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; cursor: help; }
+        .intent-tooltip { position: absolute; bottom: 110%; background: var(--bg); color: #fff; padding: 10px 15px; border: 1px solid var(--accent); width: 220px; font-size: 13px; display: none; z-index: 100; text-align: center; box-shadow: 0 5px 15px rgba(0,200,255,0.2); border-radius: 6px; }
+        .intent-wrapper:hover .intent-tooltip { display: block; }
+
+        .ava { width: 110px; height: 110px; font-size: 55px; background: rgba(0,0,0,0.5); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; position: relative; z-index: 5; transition: 0.2s; border-radius: 12px; box-shadow: inset 0 0 20px rgba(0,0,0,0.8);}
+        #p-box { border-color: rgba(0, 255, 136, 0.3); }
+        #e-box { border-color: rgba(255, 61, 90, 0.3); }
+        
+        .hp-area { width: 100%; max-width: 220px; display: flex; flex-direction: column; align-items: center; margin-top: 15px; position: relative; }
+        .hp-bar { height: 12px; background: rgba(0,0,0,0.6); border: 1px solid var(--border); margin: 8px 0; width: 100%; position: relative; overflow: hidden; border-radius: 6px; }
+        .hp-fill { height: 100%; transition: width 0.4s cubic-bezier(0.1, 0.7, 0.1, 1); }
+        .hp-p-fill { background: linear-gradient(90deg, #00b09b, var(--p-col)); box-shadow: 0 0 10px var(--p-col);}
+        .hp-e-fill { background: linear-gradient(90deg, #cb2d3e, var(--e-col)); box-shadow: 0 0 10px var(--e-col);}
+        
+        .block-badge { position: absolute; top: -15px; right: 0px; background: var(--bg); color: #fff; padding: 3px 10px; font-weight: bold; border: 1px solid var(--accent); border-radius: 12px; font-family: 'Russo One', sans-serif; z-index: 10; font-size: 14px; box-shadow: 0 0 10px var(--accent);}
+
+        .status-area { height: 30px; margin-top: 10px; display: flex; gap: 5px; justify-content: center; width: 100%;}
+        .status-icon { background: rgba(255, 61, 90, 0.2); border: 1px solid var(--e-col); color: var(--e-col); padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; font-family: 'Russo One', sans-serif; letter-spacing: 1px;}
+        .stack-dot { width: 10px; height: 10px; border-radius: 50%; background: #222; border: 1px solid #555; }
+        .stack-dot.active { background: var(--e-col); box-shadow: 0 0 8px var(--e-col); border-color: #fff;}
+
+        /* БОЕВОЙ ЛОГ */
+        .log-container { width: 100%; height: 120px; border: 1px solid var(--border); background: rgba(0,0,0,0.6); overflow-y: auto; padding: 10px 15px; box-sizing: border-box; font-family: 'Jura', monospace; font-size: 13px; line-height: 1.8; margin-bottom: 10px; border-radius: 6px; box-shadow: inset 0 0 15px rgba(0,0,0,0.8);}
+        .log-entry { animation: fadeIn 0.3s ease; }
+        .log-sys { color: var(--muted); }
+        .log-p { color: var(--accent); }
+        .log-e { color: var(--e-col); }
+        .log-buff { color: var(--p-col); }
+        @keyframes fadeIn { from{opacity:0;transform:translateX(-5px)} to{opacity:1;transform:translateX(0)} }
+
+        /* ШПАРГАЛКИ */
+        #hand { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; width: 100%; min-height: 190px;}
+        .card { width: 130px; height: 180px; background: linear-gradient(145deg, #1e293b, #0f172a); border: 1px solid #334155; padding: 12px; cursor: pointer; transition: 0.3s; position: relative; display: flex; flex-direction: column; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        .card.disabled { opacity: 0.4; filter: grayscale(0.8); cursor: not-allowed; }
+        .card:not(.disabled):hover { transform: translateY(-15px) scale(1.05); z-index: 50; }
+        
+        .card.tier-w:not(.disabled):hover { border-color: #64748b; box-shadow: 0 10px 20px rgba(100,116,139,0.4); }
+        .card.tier-m:not(.disabled):hover { border-color: var(--rare); box-shadow: 0 10px 20px rgba(167,139,250,0.4); }
+        .card.tier-s:not(.disabled):hover { border-color: var(--epic); box-shadow: 0 10px 20px rgba(255,215,0,0.4); }
+
+        .card-cost { position: absolute; top: -10px; left: -10px; background: var(--bg); color: var(--accent); border: 1px solid var(--accent); width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 50%; font-family: 'Russo One', sans-serif; font-size: 14px; box-shadow: 0 0 10px rgba(0,200,255,0.2);}
+
+        /* ЭФФЕКТЫ */
+        .shake { animation: shake 0.4s; }
+        @keyframes shake { 0%, 100% {transform:translateX(0)} 25% {transform:translateX(-8px)} 75% {transform:translateX(8px)} }
+        .flash-red { animation: flashRed 0.4s; }
+        @keyframes flashRed { 0%,100%{background:rgba(0,0,0,0.5)} 50%{background:rgba(255,61,90,0.4)} }
+
+        .damage-num { position: fixed; font-family: 'Russo One', sans-serif; font-size: 2rem; pointer-events: none; z-index: 200; animation: dmgFloat 1s cubic-bezier(0.1, 0.7, 0.1, 1) forwards; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+        @keyframes dmgFloat { 0%{opacity:1;transform:translateY(0) scale(0.8)} 20%{transform:translateY(-20px) scale(1.2)} 100%{opacity:0;transform:translateY(-60px) scale(0.9)} }
+
+        /* МОДАЛКА */
+        .overlay-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(4px);}
+        .modal-box { background: var(--bg); border: 1px solid var(--accent); padding: 40px; text-align: center; max-width: 500px; box-shadow: 0 0 30px rgba(0,200,255,0.2); border-radius: 8px; position: relative; }
+        .quote-style { font-style: italic; font-size: 22px; margin-bottom: 25px; color: #fff;}
+        .quote-style::before { content: '«'; color: var(--accent); opacity: 0.5; font-size: 40px; position: absolute; top: 10px; left: 20px;}
+        .quote-style::after { content: '»'; color: var(--accent); opacity: 0.5; font-size: 40px; position: absolute; bottom: 70px; right: 20px;}
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    
+    <div id="main-menu">
+        <h1>ЗАЧЁТКА</h1>
+        <h2 style="font-size: 14px; color: var(--text); border:none; letter-spacing: 4px; margin-bottom: 40px;">// СИМУЛЯТОР СЕССИИ //</h2>
+        
+        <div class="menu-row">
+            <button class="btn-menu" onclick="toggleDeck()">Собрать колоду</button>
+            <button class="btn-menu btn-start" onclick="showNameScreen()">Начать сессию</button>
+        </div>
+    </div>
+
+    <div id="name-screen">
+        <h2>ПРЕДЪЯВИТЕ СТУДЕНЧЕСКИЙ</h2>
+        <p style="color:var(--text); margin-bottom: 20px;">Введите вашу фамилию для зачетной книжки</p>
+        <input type="text" id="student-name-input" placeholder="Фамилия..." autocomplete="off">
+        <div class="menu-row">
+            <button class="btn-menu btn-danger" onclick="exitToMenu()">НАЗАД</button>
+            <button class="btn-menu btn-start" onclick="confirmNameAndStart()">ПРОЙТИ В КОРПУС</button>
+        </div>
+    </div>
+
+    <div id="campaign-map">
+        <button class="btn-menu top-btn-left" onclick="showRecordBook()">ЗАЧЁТНАЯ КНИЖКА</button>
+        <button onclick="exitToMenu()" class="btn-menu btn-danger top-btn-right">ОТЧИСЛИТЬСЯ</button>
+        
+        <h2>СХЕМА КОРПУСА</h2>
+        <p style="text-align:center; color: var(--text); font-size: 14px;">> Выберите доступный узел (зеленый).</p>
+        
+        <div class="map-container">
+            <div class="map-scroll-area" id="map-area">
+                <svg id="map-lines"></svg>
+            </div>
+        </div>
+
+        <div style="margin-top: 20px; font-family: 'Russo One'; color: var(--p-col);">
+            Здоровье студента: <span id="map-hp-val">50/50</span>
+        </div>
+    </div>
+
+    <div id="record-book">
+        <h2 id="record-book-header">ЗАЧЕТНАЯ КНИЖКА СТУДЕНТА: </h2>
+        <p style="color: var(--text);">Сданные предметы за текущую сессию</p>
+        <div class="record-list" id="record-list">
+        </div>
+        <button class="btn-menu" onclick="closeRecordBook()" style="margin-top: 30px;">НАЗАД К КАРТЕ</button>
+    </div>
+
+    <div id="deck-editor">
+        <h2>РЮКЗАК (КОЛОДА)</h2>
+        <div style="background: rgba(0,0,0,0.5); border: 1px solid var(--border); padding: 10px 20px; margin-bottom: 15px; font-size: 14px; text-align: center; width: 100%; border-radius: 6px;">
+            Всего: <b id="t-count" style="color:#fff">0</b>/15 (Мин. 10) | 
+            <span style="color:var(--rare)">Рарные: <b id="m-count">0</b>/4</span> | 
+            <span style="color:var(--epic)">Эпик: <b id="s-count">0</b>/2</span>
+        </div>
+        <div class="card-grid" id="editor-grid" style="max-height: 400px; overflow-y: auto; padding-right: 10px; width: 100%;"></div>
+        <button class="btn-menu" onclick="toggleDeck()" style="margin-top: 30px;">СОХРАНИТЬ</button>
+    </div>
+
+    <div class="overlay-modal" id="game-modal">
+        <div class="modal-box">
+            <div id="modal-text" class="quote-style">Текст</div>
+            <div class="menu-row">
+                <button class="btn-menu" id="modal-btn-1" onclick="closeModal(1)">Действие 1</button>
+                <button class="btn-menu btn-danger" id="modal-btn-2" onclick="closeModal(2)" style="display:none;">Действие 2</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="battle">
+        <div class="scene">
+            <div class="side player-side">
+                <div id="p-name-disp" style="font-family: 'Russo One', sans-serif; font-size: 16px; color: #fff; margin-bottom: 10px; text-transform: uppercase;">СТУДЕНТ</div>
+                <div class="ava" id="p-box">🧑‍🎓</div>
+                <div id="p-debuffs" class="status-area"></div>
+                <div class="hp-area">
+                    <div class="hp-bar"><div id="p-hp-f" class="hp-fill hp-p-fill" style="width:100%"></div></div>
+                    <div id="p-hp-t" style="font-family: 'Russo One', sans-serif; font-size: 14px; letter-spacing: 1px;">50/50</div>
+                    <div id="p-block" class="block-badge" style="display:none">0</div>
+                </div>
+            </div>
+
+            <div class="intent-wrapper">
+                <div id="e-intent-icon" style="font-size:40px; filter: drop-shadow(0 0 10px rgba(255,61,90,0.5));"></div>
+                <div id="e-intent-val" style="font-size:20px; font-weight:bold; color:var(--e-col); font-family:'Russo One',sans-serif; margin-top: -5px;"></div>
+                <div class="intent-tooltip" id="intent-desc">Намерение</div>
+            </div>
+
+            <div class="side enemy-side">
+                <div id="e-name" style="font-family: 'Russo One', sans-serif; font-size: 16px; color: #fff; margin-bottom: 10px; text-align: center; text-transform: uppercase;">ПРЕПОД</div>
+                <div class="ava" id="e-box"><span id="e-ava-img"></span></div>
+                <div id="e-status-area" class="status-area"></div>
+                <div class="hp-area">
+                    <div class="hp-bar"><div id="e-hp-f" class="hp-fill hp-e-fill" style="width:100%"></div></div>
+                    <div id="e-hp-t" style="font-family: 'Russo One', sans-serif; font-size: 14px; letter-spacing: 1px;">100/100</div>
+                    <div id="e-block" class="block-badge" style="display:none">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="log-container" id="battle-log"></div>
+
+        <div style="font-size: 24px; font-weight: bold; color:var(--accent); margin: 0 0 10px 0; font-family: 'Russo One', sans-serif; text-shadow: 0 0 10px rgba(0,200,255,0.4);">
+            ОД: <span id="en-val" style="color:#fff">3</span>/3
+        </div>
+        
+        <div id="hand"></div>
+        
+        <div class="menu-row" style="margin-top: 20px;">
+            <button onclick="endTurn()" class="btn-menu" style="padding: 12px 40px; font-size: 16px;">ЗАВЕРШИТЬ ХОД</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- БАЗЫ ДАННЫХ ---
+    const CARD_POOL = [
+        { n: "Аргумент", c: 1, v: 7, type: "at", tier: "w", d: "Базовый ответ. Урон: 7" },
+        { n: "Зубрежка", c: 1, v: 8, type: "bl", tier: "w", d: "Защита от вопросов: 8" },
+        { n: "Нейрослоп", c: 1, v: 0, type: "rnd", tier: "w", d: "Урон преподу 1-15, либо штраф 1-5 себе." },
+        { n: "Цитирование", c: 0, v: 0, type: "buff_atk", tier: "w", d: "След. атака в этом ходу наносит +5 урона." },
+        
+        { n: "Пересказ", c: 1, v: 5, type: "bl", tier: "m", d: "Защита 5 + берете 1 карту" },
+        { n: "Прогул", c: 1, v: 15, type: "bl", tier: "m", d: "Защита 15. -1 ОД на след. ход" },
+        { n: "Энергетик", c: 1, v: 0, type: "buff_ap", tier: "m", d: "Дает +1 ОД в начале следующего хода." },
+        { n: "Перебить", c: 2, v: 10, type: "pierce", tier: "m", d: "10 урона. Игнорирует блок преподавателя." },
+        
+        { n: "Озарение", c: 2, v: 0, type: "sp", tier: "s", d: "ОД до макс. + 2 карты" },
+        { n: "Диплом", c: 3, v: 30, type: "at", tier: "s", d: "Финальный довод. Урон: 30" }
+    ];
+
+    const NORMAL_ENEMIES = [
+        { n: 'Кудряшев', subj: 'История России', i: '👨‍🏫' },
+        { n: 'Гааг', subj: 'ТГП', i: '👩‍🏫' },
+        { n: 'Ясельская', subj: 'Правоохранительные органы', i: '👮‍♀️' },
+        { n: 'Соболева', subj: 'Экономика', i: '📈' },
+        { n: 'Логиновская', subj: 'Философия', i: '🦉' },
+        { n: 'Постол', subj: 'Публичная политика', i: '🏛' },
+        { n: 'Никитина', subj: 'Правовая статистика', i: '📊' },
+        { n: 'Татаринов', subj: 'Конституционное право', i: '⚖' }
+    ];
+
+    const BOSS = { n: 'Баранов', subj: 'Итоговый Экзамен', i: '📜', hp: 150, mH: 150, desc: "Ярость: Раз в 3 хода бьет СКВОЗЬ щит." };
+
+    // --- СОСТОЯНИЕ ИГРЫ ---
+    let myDeck = [];
+    for(let i=0; i<6; i++) myDeck.push({...CARD_POOL[0]});
+    for(let i=0; i<4; i++) myDeck.push({...CARD_POOL[1]});
+
+    let p = { hp: 50, mH: 50, en: 3, bl: 0, nextDebt: 0, debuffTurns: 0 };
+    let currentEnemy = null;
+    let e = { hp: 100, mH: 100, bl: 0, act: {}, cooldown: 0 };
+    let drawPile = [], hand = [], discPile = [];
+
+    // Механики хода и статусы
+    let isBattleOver = false;
+    let nextAttackBonus = 0;
+    let bonusApNextTurn = 0;
+
+    // Карта и прогресс
+    let studentName = "Неизвестный";
+    let mapData = [];
+    let currentStageIndex = -1; 
+    let currentNodeId = null;
+    let passedExams = []; 
+    let modalCallbacks = { 1: null, 2: null };
+
+    // --- УТИЛИТЫ ---
+    function hideScreens() {
+        const screens = ['main-menu', 'deck-editor', 'battle', 'campaign-map', 'record-book', 'name-screen'];
+        screens.forEach(s => document.getElementById(s).style.display = 'none');
+    }
+
+    function showModal(text, btn1Text, cb1, btn2Text = null, cb2 = null, isQuote = false) {
+        document.getElementById('modal-text').innerHTML = text;
+        document.getElementById('modal-text').className = isQuote ? 'quote-style' : '';
+        document.getElementById('modal-btn-1').innerText = btn1Text;
+        modalCallbacks[1] = cb1;
+        
+        if (btn2Text) {
+            document.getElementById('modal-btn-2').innerText = btn2Text;
+            document.getElementById('modal-btn-2').style.display = 'inline-block';
+            modalCallbacks[2] = cb2;
+        } else {
+            document.getElementById('modal-btn-2').style.display = 'none';
+        }
+        document.getElementById('game-modal').style.display = 'flex';
+    }
+
+    function closeModal(btnIndex) {
+        document.getElementById('game-modal').style.display = 'none';
+        if (modalCallbacks[btnIndex]) modalCallbacks[btnIndex]();
+    }
+
+    function logMsg(msg, type = 'sys') {
+        const logBox = document.getElementById('battle-log');
+        logBox.innerHTML += `<div class="log-entry log-${type}">${msg}</div>`;
+        logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function spawnDamage(dmg, isPlayer, colorClass = null) {
+        const el = document.createElement('div');
+        el.className = 'damage-num';
+        el.style.color = colorClass ? colorClass : (isPlayer ? 'var(--e-col)' : 'var(--p-col)');
+        el.textContent = dmg;
+        const ref = document.getElementById(isPlayer ? 'p-box' : 'e-box');
+        const rect = ref.getBoundingClientRect();
+        el.style.left = (rect.left + rect.width/2 - 20 + (Math.random()-0.5)*40) + 'px';
+        el.style.top = (rect.top + 20) + 'px';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1000);
+    }
+
+    function exitToMenu() {
+        hideScreens();
+        document.getElementById('main-menu').style.display = 'flex';
+        currentStageIndex = -1;
+    }
+
+    // --- РЕДАКТОР КОЛОДЫ ---
+    function toggleDeck() {
+        const edit = document.getElementById('deck-editor');
+        if (edit.style.display === 'none' || edit.style.display === '') {
+            hideScreens(); edit.style.display = 'flex'; renderEditor();
+        } else {
+            if (myDeck.length < 10) return showModal("Недопуск! Соберите минимум 10 шпаргалок.", "ОК", null);
+            exitToMenu();
+        }
+    }
+
+    function renderEditor() {
+        const grid = document.getElementById('editor-grid'); grid.innerHTML = '';
+        const counts = { w: 0, m: 0, s: 0 };
+        myDeck.forEach(c => counts[c.tier]++);
+
+        CARD_POOL.forEach((c, i) => {
+            const num = myDeck.filter(x => x.n === c.n).length;
+            let tagColor = c.tier === 'w' ? '#64748b' : c.tier === 'm' ? 'var(--rare)' : 'var(--epic)';
+            let tagName = c.tier === 'w' ? 'БАЗА' : c.tier === 'm' ? 'РАРНАЯ' : 'ЭПИК';
+            
+            grid.innerHTML += `<div class="editor-card ${num > 0 ? 'selected' : ''}">
+                <div class="tier-tag" style="background:${tagColor}; color:#000">${tagName}</div>
+                <b style="font-family:'Russo One',sans-serif; color:#fff; font-size:14px; margin-bottom:5px;">${c.n} (${c.c})</b>
+                <small style="margin-top:5px; flex-grow:1; color:var(--text)">${c.d}</small>
+                <div style="display:flex; justify-content:space-between; margin-top:10px; align-items:center;">
+                    <button class="c-btn" onclick="modDeck(${i},-1)">-</button>
+                    <span style="font-weight:bold; font-size:18px; color:#fff">${num}</span>
+                    <button class="c-btn" onclick="modDeck(${i},1)">+</button>
+                </div>
+            </div>`;
+        });
+        document.getElementById('t-count').innerText = myDeck.length;
+        document.getElementById('m-count').innerText = counts.m;
+        document.getElementById('s-count').innerText = counts.s;
+    }
+
+    function modDeck(idx, delta) {
+        const c = CARD_POOL[idx];
+        const counts = { w: 0, m: 0, s: 0 };
+        myDeck.forEach(x => counts[x.tier]++);
+
+        if (delta === 1) {
+            if (myDeck.length >= 15) return showModal("Рюкзак полон! Максимум 15.", "ОК", null);
+            if (c.tier === 'm' && counts.m >= 4) return showModal("Максимум 4 рарных.", "ОК", null);
+            if (c.tier === 's' && counts.s >= 2) return showModal("Максимум 2 эпика.", "ОК", null);
+            myDeck.push({...c});
+        } else {
+            const index = myDeck.findIndex(v => v.n === c.n);
+            if (index > -1) myDeck.splice(index, 1);
+        }
+        renderEditor();
+    }
+
+    // --- СТАРТ И ГЕНЕРАЦИЯ КАРТЫ ---
+    function showNameScreen() {
+        if (myDeck.length < 10) return showModal("Недопуск! Соберите минимум 10 шпаргалок.", "ОК", null);
+        hideScreens();
+        document.getElementById('student-name-input').value = '';
+        document.getElementById('name-screen').style.display = 'flex';
+    }
+
+    function confirmNameAndStart() {
+        let input = document.getElementById('student-name-input').value.trim();
+        studentName = input.length > 0 ? input : "Неизвестный";
+        document.getElementById('record-book-header').innerText = `ЗАЧЕТНАЯ КНИЖКА СТУДЕНТА: ${studentName}`;
+        document.getElementById('p-name-disp').innerText = studentName;
+        
+        p.hp = 50; 
+        currentStageIndex = -1;
+        currentNodeId = null;
+        passedExams = [];
+        generateProceduralMap();
+        showCampaignMap();
+    }
+
+    function generateProceduralMap() {
+        const numStages = 8; 
+        mapData = [];
+        
+        for (let i = 0; i < numStages; i++) {
+            let numNodes = (i === numStages - 1) ? 1 : Math.floor(Math.random() * 3) + 2; 
+            let stageNodes = [];
+            
+            for (let j = 0; j < numNodes; j++) {
+                let type = 'enemy';
+                if (i === numStages - 1) type = 'boss';
+                else if (i > 0 && Math.random() < 0.4) type = 'event';
+
+                let data = null;
+                if (type === 'enemy') data = NORMAL_ENEMIES[Math.floor(Math.random() * NORMAL_ENEMIES.length)];
+                if (type === 'boss') data = BOSS;
+
+                stageNodes.push({
+                    id: `node-${i}-${j}`,
+                    stage: i,
+                    type: type,
+                    data: data,
+                    connections: []
+                });
+            }
+            mapData.push(stageNodes);
+        }
+
+        // Связи графа
+        for (let i = 0; i < numStages - 1; i++) {
+            let currentL = mapData[i];
+            let nextL = mapData[i + 1];
+            
+            currentL.forEach((node, idx) => {
+                let targetIdx = Math.floor((idx / currentL.length) * nextL.length);
+                node.connections.push(nextL[targetIdx].id);
+                if (Math.random() < 0.5 && targetIdx + 1 < nextL.length) {
+                    node.connections.push(nextL[targetIdx + 1].id);
+                }
+            });
+            nextL.forEach(nNode => {
+                let hasInc = currentL.some(cNode => cNode.connections.includes(nNode.id));
+                if (!hasInc) {
+                    let rNode = currentL[Math.floor(Math.random() * currentL.length)];
+                    rNode.connections.push(nNode.id);
+                }
+            });
+        }
+    }
+
+    function showCampaignMap() {
+        hideScreens();
+        document.getElementById('campaign-map').style.display = 'flex';
+        document.getElementById('map-hp-val').innerText = `${Math.max(0, p.hp)}/${p.mH}`;
+        renderMapGraph();
+        setTimeout(drawLines, 50); 
+    }
+
+    function renderMapGraph() {
+        const area = document.getElementById('map-area');
+        Array.from(area.children).forEach(c => { if(c.tagName !== 'svg') c.remove(); });
+
+        mapData.forEach((stage, sIdx) => {
+            let col = document.createElement('div');
+            col.className = 'map-stage';
+            
+            stage.forEach((node, nIdx) => {
+                let el = document.createElement('div');
+                el.id = node.id;
+                
+                // Проверка доступности узла (Строгий фикс)
+                let isDefeated = sIdx <= currentStageIndex;
+                let isAvailable = false;
+                
+                if (currentStageIndex === -1 && sIdx === 0) {
+                    isAvailable = true;
+                } else if (currentStageIndex >= 0 && sIdx === currentStageIndex + 1) {
+                    let prevNode = mapData[currentStageIndex].find(n => n.id === currentNodeId);
+                    if (prevNode && prevNode.connections.includes(node.id)) {
+                        isAvailable = true;
+                    }
+                }
+
+                el.className = `map-node ${isDefeated ? 'defeated' : isAvailable ? 'available' : 'locked'}`;
+                if (node.type === 'boss') el.classList.add('type-boss');
+
+                let icon = node.type === 'enemy' ? '⚔️' : node.type === 'boss' ? '💀' : '❓';
+                let label = node.type === 'enemy' ? node.data.n : node.type === 'boss' ? 'БАРАНОВ' : 'СОБЫТИЕ';
+                
+                el.innerHTML = `${icon}<small>${label}</small>`;
+                
+                if (isAvailable) {
+                    el.onclick = () => handleNodeClick(sIdx, nIdx);
+                }
+                col.appendChild(el);
+            });
+            area.appendChild(col);
+        });
+    }
+
+    function drawLines() {
+        const svg = document.getElementById('map-lines');
+        svg.innerHTML = '';
+        const areaRect = document.getElementById('map-area').getBoundingClientRect();
+
+        mapData.forEach((stage, sIdx) => {
+            if (sIdx === mapData.length - 1) return;
+            stage.forEach(node => {
+                let el1 = document.getElementById(node.id);
+                if (!el1) return;
+                let rect1 = el1.getBoundingClientRect();
+                let x1 = rect1.left + rect1.width/2 - areaRect.left;
+                let y1 = rect1.top + rect1.height/2 - areaRect.top;
+
+                node.connections.forEach(targetId => {
+                    let el2 = document.getElementById(targetId);
+                    if (!el2) return;
+                    let rect2 = el2.getBoundingClientRect();
+                    let x2 = rect2.left + rect2.width/2 - areaRect.left;
+                    let y2 = rect2.top + rect2.height/2 - areaRect.top;
+
+                    let line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', x1);
+                    line.setAttribute('y1', y1);
+                    line.setAttribute('x2', x2);
+                    line.setAttribute('y2', y2);
+                    
+                    // Подсвечиваем только пути от текущего узла вперед
+                    let isPathActive = false;
+                    if (sIdx === currentStageIndex && node.id === currentNodeId) {
+                        isPathActive = true;
+                    }
+
+                    line.setAttribute('class', `map-line ${isPathActive ? 'active' : ''}`);
+                    svg.appendChild(line);
+                });
+            });
+        });
+    }
+
+    // --- ЛОГИКА УЗЛОВ И СОБЫТИЙ ---
+    function handleNodeClick(sIdx, nIdx) {
+        let node = mapData[sIdx][nIdx];
+        currentNodeId = node.id;
+        currentStageIndex = sIdx;
+
+        if (node.type === 'enemy' || node.type === 'boss') {
+            initBattle(node.data, sIdx, node.type === 'boss');
+        } else if (node.type === 'event') {
+            triggerRandomEvent();
+        }
+    }
+
+    function triggerRandomEvent() {
+        if (Math.random() < 0.5) {
+            showModal("Вы наткнулись на рабочий кофе-аппарат. Горячий эспрессо приводит мысли в порядок (+20% HP).", "ВЫПИТЬ КОФЕ", () => {
+                let heal = Math.floor(p.mH * 0.2);
+                p.hp = Math.min(p.mH, p.hp + heal);
+                showCampaignMap();
+            });
+        } else {
+            showModal("Подготовка к семинару в коридоре. Рискнете прочитать материал за 5 минут? (50/50: +15 HP или -5 HP)", 
+                "ГОТОВИТЬСЯ", () => {
+                    if (Math.random() < 0.5) {
+                        p.hp = Math.min(p.mH, p.hp + 15);
+                        showModal("Вы гений! Материал идеально лег в память (+15 HP).", "ДАЛЕЕ", showCampaignMap);
+                    } else {
+                        p.hp -= 5;
+                        if (p.hp <= 0) {
+                            showModal("Вы словили выгорание и отчислились от стресса...", "В МЕНЮ", exitToMenu);
+                        } else {
+                            showModal("Голова пухнет от терминов, вы переутомились (-5 HP).", "ДАЛЕЕ", showCampaignMap);
+                        }
+                    }
+                }, 
+                "ЗАБИТЬ", () => { showCampaignMap(); }
+            );
+        }
+    }
+
+    // --- ЗАЧЕТКА ---
+    function showRecordBook() {
+        hideScreens();
+        document.getElementById('record-book').style.display = 'flex';
+        const list = document.getElementById('record-list');
+        list.innerHTML = '';
+        if (passedExams.length === 0) {
+            list.innerHTML = '<div style="color:#777; text-align:center; font-style:italic;">Записей пока нет...</div>';
+        } else {
+            passedExams.forEach(ex => {
+                list.innerHTML += `<div class="record-item">
+                    <span class="subj">${ex.subj} (${ex.name})</span>
+                    <span class="grade">${ex.grade}</span>
+                </div>`;
+            });
+        }
+    }
+
+    function closeRecordBook() {
+        showCampaignMap();
+    }
+
+    // --- БОЙ ---
+    function initBattle(enemyData, stageIdx, isBoss) {
+        hideScreens();
+        document.getElementById('battle').style.display = 'flex';
+        document.getElementById('battle-log').innerHTML = ''; 
+        
+        isBattleOver = false;
+        nextAttackBonus = 0;
+        bonusApNextTurn = 0;
+
+        let multiplier = stageIdx;
+        if (isBoss) {
+            currentEnemy = { ...enemyData, isBoss: true };
+        } else {
+            let dynHp = 40 + (multiplier * 15);
+            currentEnemy = { ...enemyData, hp: dynHp, mH: dynHp, stage: stageIdx, isBoss: false };
+        }
+
+        document.getElementById('e-name').innerText = currentEnemy.n;
+        document.getElementById('e-ava-img').innerText = currentEnemy.i;
+        
+        e.hp = currentEnemy.hp; e.mH = currentEnemy.mH; 
+        e.cooldown = 0; p.bl = 0; e.bl = 0; p.nextDebt = 0; p.debuffTurns = 0;
+        
+        drawPile = [...myDeck].sort(() => Math.random() - 0.5);
+        discPile = []; hand = [];
+        logMsg(`> ПРЕДМЕТ: ${currentEnemy.subj}`);
+        logMsg(`> ПРЕПОДАВАТЕЛЬ: ${currentEnemy.n}`);
+        startTurn();
+    }
+
+    function startTurn() {
+        p.en = 3 - p.nextDebt + bonusApNextTurn; 
+        p.nextDebt = 0; 
+        bonusApNextTurn = 0;
+        nextAttackBonus = 0;
+        p.bl = 0; 
+        draw(5);
+        e.cooldown++;
+        logMsg("-------------------------");
+        logMsg("> Ваш ход.", "p");
+
+        if (currentEnemy.isBoss) {
+            if (e.cooldown >= 3) {
+                e.act = { t: 'pierce', v: 15, i: '⚡', desc: "Ярость: 15 урона СКВОЗЬ щит." };
+                e.cooldown = 0;
+            } else { e.act = Math.random() > 0.3 ? { t: 'at', v: 12, i: '⚔️', desc: "Атака: 12 урона" } : { t: 'bl', v: 10, i: '🛡️', desc: "Защита: 10" }; }
+        } else {
+            let dmg = 5 + (currentEnemy.stage * 2);
+            let blk = 5 + (currentEnemy.stage * 2);
+            e.act = Math.random() > 0.4 ? { t: 'at', v: dmg, i: '⚔️', desc: `Вопрос: ${dmg} урона` } : { t: 'bl', v: blk, i: '🛡️', desc: `Упрямство: ${blk} защиты` };
+        }
+        updateUI();
+    }
+
+    function playCard(idx) {
+        if (isBattleOver) return;
+
+        const card = hand[idx];
+        if (p.en < card.c) return;
+        p.en -= card.c;
+        
+        let val = card.v;
+        let isAttack = card.type === 'at' || card.type === 'pierce';
+
+        logMsg(`Использовано: <b>${card.n}</b>`, "sys");
+
+        // Уникальная логика новых карт
+        if (card.n === "Норма права") { val = p.bl; isAttack = true; }
+        
+        if (card.type === "buff_atk") {
+            nextAttackBonus += 5;
+            logMsg(`Подготовка цитаты! След. атака +5 урона.`, "buff");
+        }
+        if (card.type === "buff_ap") {
+            bonusApNextTurn += 1;
+            logMsg(`Выпит энергетик! +1 ОД на след. ход.`, "buff");
+        }
+
+        if (card.type === 'rnd') {
+            let roll = Math.floor(Math.random() * 21) - 5;
+            if (roll < 0) {
+                let dmg = Math.abs(roll);
+                logMsg(`⚠ Сгенерирован кринж. Вы получаете ${dmg} урона.`, "e");
+                dealDmg(dmg, p, 'p-box', 0, true);
+                val = 0; 
+            } else if (roll === 0) { logMsg("Нейросеть выдала пустой ответ.", "sys"); val = 0; }
+            else { val = roll; isAttack = true; logMsg(`Генерация: урон ${val}.`, "buff");}
+        }
+
+        // Применение бонусов атаки
+        if (isAttack) {
+            val += nextAttackBonus;
+            if (nextAttackBonus > 0) {
+                logMsg(`Сработал бонус от цитаты (+${nextAttackBonus})!`, "buff");
+                nextAttackBonus = 0;
+            }
+        }
+
+        if (p.debuffTurns > 0 && val > 0 && (isAttack || card.type === 'bl')) {
+            val = Math.max(1, val - 2); 
+            logMsg(`Слабость снижает эффект до ${val}.`, "sys");
+        }
+
+        if (isAttack && val > 0) { 
+            let ignore = card.type === 'pierce' ? val : 0;
+            if (ignore > 0) logMsg(`Атака пробила щит!`, "buff");
+            let dealt = dealDmg(val, e, 'e-box', ignore); 
+            logMsg(`Нанесено ${dealt} урона.`, "buff");
+        }
+        if (card.type === 'bl') {
+            p.bl += val;
+            logMsg(`+${val} защиты.`, "buff");
+        }
+        
+        if (card.n === "Пересказ") draw(1);
+        if (card.n === "Прогул") p.nextDebt = 1;
+        if (card.type === "sp") { p.en = 3; draw(2); logMsg("ОД восстановлены!", "buff");}
+
+        discPile.push(hand.splice(idx, 1)[0]);
+        updateUI();
+        
+        // ПОБЕДА (Фикс Double Kill)
+        if (e.hp <= 0 && !isBattleOver) { 
+            isBattleOver = true;
+            setTimeout(() => { 
+                let hpPercent = (p.hp / p.mH) * 100;
+                let grade = 'Удовл (3)';
+                if (hpPercent >= 80) grade = 'Отлично (5)';
+                else if (hpPercent >= 40) grade = 'Хорошо (4)';
+
+                passedExams.push({ subj: currentEnemy.subj, name: currentEnemy.n, grade: grade });
+
+                if (currentEnemy.isBoss) {
+                    showModal("ПОЗДРАВЛЯЕМ! Вы прошли путь юриста и получили диплом!", "В МЕНЮ", exitToMenu);
+                } else {
+                    showModal(`> ${currentEnemy.subj} сдан! В зачетку идет: ${grade}`, "ДАЛЕЕ", () => {
+                        showCampaignMap();
+                    });
+                }
+            }, 500); 
+        }
+    }
+
+    function dealDmg(v, target, boxId, ignoreShield = 0, isPlayer = false) {
+        let hpDmg = 0;
+        if (ignoreShield > 0) {
+            let pureDmg = Math.min(target.hp, ignoreShield);
+            target.hp -= pureDmg;
+            hpDmg += pureDmg;
+            v -= ignoreShield;
+        }
+        if (v > 0) {
+            if (target.bl >= v) { target.bl -= v; }
+            else { hpDmg += (v - target.bl); target.hp -= (v - target.bl); target.bl = 0; }
+        }
+        
+        if (hpDmg > 0) {
+            document.getElementById(boxId).classList.add(isPlayer ? 'flash-red' : 'shake');
+            setTimeout(() => document.getElementById(boxId).classList.remove(isPlayer ? 'flash-red' : 'shake'), 400);
+            spawnDamage(`-${hpDmg}`, isPlayer);
+        }
+        return hpDmg; 
+    }
+
+    function draw(n) {
+        for(let i=0; i<n; i++) {
+            if(!drawPile.length) { drawPile = discPile.sort(() => Math.random()-0.5); discPile = []; }
+            if(drawPile.length && hand.length < 8) hand.push(drawPile.pop());
+        }
+    }
+
+    function endTurn() {
+        if (isBattleOver) return;
+        discPile.push(...hand); hand = []; updateUI();
+        logMsg("Ход преподавателя...", "e");
+
+        setTimeout(() => {
+            if (e.act.t === 'pierce') {
+                dealDmg(e.act.v, p, 'p-box', e.act.v, true); 
+                logMsg(`⚡ Баранов бьет на ${e.act.v} СКВОЗЬ броню!`, "e");
+            }
+            else if (e.act.t === 'at') {
+                dealDmg(e.act.v, p, 'p-box', 0, true);
+                logMsg(`Атака: ${e.act.v} урона.`, "e");
+            } 
+            else { 
+                e.bl += e.act.v; 
+                logMsg(`Преподаватель защищается (+${e.act.v}).`, "e");
+            }
+
+            if (p.debuffTurns > 0 && e.act.t !== 'debuff') p.debuffTurns--; 
+
+            if (p.hp <= 0 && !isBattleOver) { 
+                isBattleOver = true;
+                setTimeout(() => showModal("Вы отчислены... Путь оборвался.", "В МЕНЮ", exitToMenu), 600); 
+            }
+            else if (!isBattleOver) {
+                startTurn();
+            }
+        }, 800);
+    }
+
+    function updateUI() {
+        document.getElementById('p-hp-f').style.width = (Math.max(0, p.hp)/p.mH*100)+'%';
+        document.getElementById('e-hp-f').style.width = (Math.max(0, e.hp)/e.mH*100)+'%';
+        document.getElementById('p-hp-t').innerText = `${Math.max(0,p.hp)}/${p.mH}`;
+        document.getElementById('e-hp-t').innerText = `${Math.max(0,e.hp)}/${e.mH}`;
+        
+        document.getElementById('p-block').style.display = p.bl > 0 ? 'block' : 'none';
+        document.getElementById('p-block').innerText = p.bl;
+        document.getElementById('e-block').style.display = e.bl > 0 ? 'block' : 'none';
+        document.getElementById('e-block').innerText = e.bl;
+        
+        document.getElementById('en-val').innerText = p.en;
+        document.getElementById('e-intent-icon').innerText = e.act.i;
+        document.getElementById('e-intent-val').innerText = e.act.v || '';
+        document.getElementById('intent-desc').innerHTML = e.act.desc;
+
+        const pArea = document.getElementById('p-debuffs');
+        pArea.innerHTML = '';
+        if (p.debuffTurns > 0) {
+            pArea.innerHTML = `<div class="status-icon">📉 СЛАБОСТЬ (${p.debuffTurns})</div>`;
+        }
+
+        const h = document.getElementById('hand'); h.innerHTML = '';
+        hand.forEach((c, i) => {
+            const dis = p.en < c.c;
+            let tierClass = c.tier === 'w' ? 'tier-w' : c.tier === 'm' ? 'tier-m' : 'tier-s';
+            h.innerHTML += `<div class="card ${tierClass} ${dis?'disabled':''}" onclick="${!dis?`playCard(${i})`:''}">
+                <div class="card-cost">${c.c}</div>
+                <b style="font-size:14px; text-align:center; font-family:'Russo One',sans-serif; color:#fff">${c.n}</b>
+                <div style="font-size:11px; margin-top:10px; color:var(--text); text-align:center; flex-grow:1">${c.d}</div>
+            </div>`;
+        });
+    }
+</script>
+</body>
+</html>
